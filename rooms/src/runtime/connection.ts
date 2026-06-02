@@ -372,7 +372,9 @@ export class RoomConnection {
    * If the input is missing `mutation_id`, this method assigns a fresh UUIDv7.
    */
   sendMutation(
-    partial: Omit<MutationMessage, "proto" | "mutation_id"> & { mutation_id?: string },
+    partial: Omit<MutationMessage, "proto" | "mutation_id" | "type"> & {
+      mutation_id?: string;
+    },
   ): Promise<AckResult> {
     const message: MutationMessage = {
       proto: PROTO,

@@ -28,7 +28,7 @@
     "node": ">=18.0.0"
   },
   "scripts": {
-    "build": "tsup",
+    "build": "tsup && bash scripts/inject-use-client.sh",
     "build:check": "tsup --dts-resolve",
     "dev": "tsup --watch",
     "test": "vitest run",
