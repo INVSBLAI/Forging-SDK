@@ -51,8 +51,10 @@ export default defineConfig([
     outDir: "dist/components",
     // Do NOT re-clean dist — that would wipe the root build above.
     clean: false,
-    banner: {
-      js: '"use client";',
-    },
+    // The `"use client";` directive is prepended by
+    // `scripts/inject-use-client.sh` after the tsup build — tsup 8.5.x
+    // drops per-config `banner` for the second array entry (verified
+    // 2026-06-02). The post-build prepend is the documented
+    // workaround; see that script's header for the full story.
   },
 ]);

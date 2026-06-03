@@ -50,10 +50,15 @@ fi
 ok "root index.js is banner-free (isomorphic)"
 
 # ─── Required public symbols in declarations ───────────────────────────────
+#
+# Symbols are matched on a non-word boundary on both sides so we tolerate
+# every shape they appear in: function/class declarations followed by `(`
+# or `<`, const declarations followed by `:`, and export-list entries
+# followed by `,` or `}`.
 
 ROOT_DTS="${DIST}/index.d.ts"
 for sym in defineRoom createRoomApp RoomAppProvider PROTO_VERSION; do
-  if ! grep -Eq "(^| )${sym}( |\$|<|\()" "${ROOT_DTS}"; then
+  if ! grep -Eq "(^|[^A-Za-z0-9_])${sym}([^A-Za-z0-9_]|\$)" "${ROOT_DTS}"; then
     fail "root .d.ts missing expected symbol: ${sym}"
   fi
 done
@@ -61,7 +66,7 @@ ok "root .d.ts exposes defineRoom / createRoomApp / RoomAppProvider / PROTO_VERS
 
 COMPONENTS_DTS="${DIST}/components/index.d.ts"
 for sym in JoinFlow Leaderboard PresenceStrip HostControlPanel; do
-  if ! grep -Eq "(^| )${sym}( |\$|<|\()" "${COMPONENTS_DTS}"; then
+  if ! grep -Eq "(^|[^A-Za-z0-9_])${sym}([^A-Za-z0-9_]|\$)" "${COMPONENTS_DTS}"; then
     fail "components .d.ts missing expected symbol: ${sym}"
   fi
 done
