@@ -17,7 +17,8 @@ def dev(
     ),
     port: int = typer.Option(
         8001,
-        "--port", "-p",
+        "--port",
+        "-p",
         help="Port to run the dev server on",
     ),
     reload: bool = typer.Option(
@@ -45,7 +46,7 @@ def dev(
         console.print(f"[red]forging-plugin.toml not found in {target}[/red]")
         raise typer.Exit(1)
 
-    console.print(f"\n[bold]Starting Forging dev server[/bold]")
+    console.print("\n[bold]Starting Forging dev server[/bold]")
     console.print(f"  Plugin: {target}")
     console.print(f"  Port: {port}")
     console.print(f"  Reload: {reload}")
@@ -62,9 +63,8 @@ def dev(
             reload=reload,
             reload_dirs=[str(target)] if reload else None,
         )
-    except ImportError:
+    except ImportError as exc:
         console.print(
-            "[red]uvicorn is required for the dev server. "
-            "Install it: pip install uvicorn[/red]"
+            "[red]uvicorn is required for the dev server. Install it: pip install uvicorn[/red]"
         )
-        raise typer.Exit(1)
+        raise typer.Exit(1) from exc

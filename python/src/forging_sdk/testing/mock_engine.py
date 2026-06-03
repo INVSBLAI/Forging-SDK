@@ -15,9 +15,11 @@ class MockEngineResponse:
     """A canned response from the mock engine."""
 
     status: str = "completed"
-    artifacts: list[dict[str, Any]] = field(default_factory=lambda: [
-        {"kind": "inline_text", "data": "Mock generated content"},
-    ])
+    artifacts: list[dict[str, Any]] = field(
+        default_factory=lambda: [
+            {"kind": "inline_text", "data": "Mock generated content"},
+        ]
+    )
     pipeline_id: str = ""
     execution_ms: int = 100
 
@@ -49,10 +51,12 @@ class MockEngineClient:
         params: dict[str, Any],
     ) -> MockEngineResponse:
         """Simulate an engine generation call."""
-        self.calls.append({
-            "pipeline_id": pipeline_id,
-            "params": params,
-        })
+        self.calls.append(
+            {
+                "pipeline_id": pipeline_id,
+                "params": params,
+            }
+        )
 
         if pipeline_id in self._responses:
             return self._responses[pipeline_id]
@@ -65,9 +69,11 @@ class MockEngineClient:
         context: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         """Simulate an engine reasoning call."""
-        self.calls.append({
-            "type": "reason",
-            "prompt": prompt,
-            "context": context,
-        })
+        self.calls.append(
+            {
+                "type": "reason",
+                "prompt": prompt,
+                "context": context,
+            }
+        )
         return {"result": "Mock reasoning output", "tokens_used": 10}

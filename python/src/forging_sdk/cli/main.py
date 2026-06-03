@@ -12,11 +12,11 @@ from __future__ import annotations
 
 import typer
 
+from forging_sdk.cli.dev_cmd import dev
 from forging_sdk.cli.init_cmd import init_plugin
+from forging_sdk.cli.publish_cmd import publish
 from forging_sdk.cli.scaffold_cmd import scaffold
 from forging_sdk.cli.test_cmd import test_plugin
-from forging_sdk.cli.dev_cmd import dev
-from forging_sdk.cli.publish_cmd import publish
 
 app = typer.Typer(
     name="forging",

@@ -7,7 +7,7 @@ authenticated endpoints without a running auth service.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from uuid import uuid4
 
 import aiosqlite
@@ -57,7 +57,7 @@ async def create_test_user(
         The created user with a fake auth token.
     """
     user_id = str(uuid4())
-    now = datetime.now(timezone.utc).isoformat()
+    now = datetime.now(UTC).isoformat()
 
     await db.execute(
         """

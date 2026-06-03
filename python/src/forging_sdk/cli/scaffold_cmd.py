@@ -28,7 +28,8 @@ def scaffold(
     ),
     directory: str = typer.Option(
         None,
-        "--dir", "-d",
+        "--dir",
+        "-d",
         help="Parent directory (default: current directory)",
     ),
 ) -> None:

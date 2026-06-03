@@ -38,13 +38,15 @@ def test_plugin(
 
     try:
         manifest = parse_manifest(manifest_path)
-        console.print(f"  [green]\u2713[/green] Manifest parsed: {manifest.name} v{manifest.version}")
-    except FileNotFoundError:
+        console.print(
+            f"  [green]\u2713[/green] Manifest parsed: {manifest.name} v{manifest.version}"
+        )
+    except FileNotFoundError as exc:
         console.print(f"  [red]\u2717[/red] forging-plugin.toml not found in {target}")
-        raise typer.Exit(1)
+        raise typer.Exit(1) from exc
     except Exception as exc:
         console.print(f"  [red]\u2717[/red] Manifest validation failed: {exc}")
-        raise typer.Exit(1)
+        raise typer.Exit(1) from exc
 
     # Step 2: Warnings
     try:
@@ -56,7 +58,7 @@ def test_plugin(
             console.print("  [green]\u2713[/green] No warnings")
     except Exception as exc:
         console.print(f"  [red]\u2717[/red] Validation error: {exc}")
-        raise typer.Exit(1)
+        raise typer.Exit(1) from exc
 
     # Step 3: Content type checks
     if manifest.content_types:
