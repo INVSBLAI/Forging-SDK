@@ -6,7 +6,7 @@ from pathlib import Path
 
 import typer
 from rich.console import Console
-from rich.prompt import Prompt, Confirm
+from rich.prompt import Confirm, Prompt
 
 console = Console()
 
@@ -61,9 +61,7 @@ def init_plugin(
     console.print("  forging dev     # start local dev server")
 
 
-def _generate_manifest(
-    name: str, description: str, author: str, plugin_type: str
-) -> str:
+def _generate_manifest(name: str, description: str, author: str, plugin_type: str) -> str:
     """Generate a forging-plugin.toml manifest."""
     lines = [
         "[plugin]",
@@ -77,32 +75,38 @@ def _generate_manifest(
 
     if plugin_type == "content-type":
         type_key = name.replace("-", "_").replace(" ", "_")
-        lines.extend([
-            "",
-            f"[plugin.content_types.{type_key}]",
-            f'pipeline_id = "{type_key}-gen-v1"',
-            "token_cost = 5",
-            "max_generation_time_s = 60",
-            'artifact_kinds = ["inline_base64"]',
-            f'description = "{description or name}"',
-        ])
+        lines.extend(
+            [
+                "",
+                f"[plugin.content_types.{type_key}]",
+                f'pipeline_id = "{type_key}-gen-v1"',
+                "token_cost = 5",
+                "max_generation_time_s = 60",
+                'artifact_kinds = ["inline_base64"]',
+                f'description = "{description or name}"',
+            ]
+        )
     elif plugin_type == "builder-tool":
         module_name = name.replace("-", "_").replace(" ", "_")
-        lines.extend([
-            "",
-            "[plugin.builder_tools]",
-            f'module = "{module_name}"',
-            'register_function = "register"',
-        ])
+        lines.extend(
+            [
+                "",
+                "[plugin.builder_tools]",
+                f'module = "{module_name}"',
+                'register_function = "register"',
+            ]
+        )
     elif plugin_type == "module":
-        lines.extend([
-            "",
-            "# Modules are typically created via the Forging UI.",
-            "# This manifest registers lifecycle hooks for the module.",
-            "[plugin.hooks]",
-            'events = ["module.installed"]',
-            f'handler = "{name.replace("-", "_")}.hooks:on_event"',
-        ])
+        lines.extend(
+            [
+                "",
+                "# Modules are typically created via the Forging UI.",
+                "# This manifest registers lifecycle hooks for the module.",
+                "[plugin.hooks]",
+                'events = ["module.installed"]',
+                f'handler = "{name.replace("-", "_")}.hooks:on_event"',
+            ]
+        )
 
     return "\n".join(lines) + "\n"
 
@@ -117,8 +121,7 @@ def _scaffold_content_type(target: Path, name: str) -> None:
     init_py = target / f"{type_key}.py"
     if not init_py.exists():
         init_py.write_text(
-            f'"""Content type plugin: {name}."""\n\n'
-            "from __future__ import annotations\n",
+            f'"""Content type plugin: {name}."""\n\nfrom __future__ import annotations\n',
             encoding="utf-8",
         )
 
@@ -204,7 +207,6 @@ def _scaffold_module(target: Path, name: str) -> None:
     init_py = target / f"{module_name}" / "__init__.py"
     if not init_py.exists():
         init_py.write_text(
-            f'"""Module plugin: {name}."""\n\n'
-            "from __future__ import annotations\n",
+            f'"""Module plugin: {name}."""\n\nfrom __future__ import annotations\n',
             encoding="utf-8",
         )

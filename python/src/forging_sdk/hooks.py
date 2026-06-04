@@ -17,8 +17,9 @@ Example::
 
 from __future__ import annotations
 
+from collections.abc import Callable, Coroutine
 from dataclasses import dataclass
-from typing import Any, Callable, Coroutine
+from typing import Any
 
 
 @dataclass(frozen=True)
@@ -48,9 +49,7 @@ def on_event(
     def decorator(
         fn: Callable[..., Coroutine[Any, Any, None]],
     ) -> Callable[..., Coroutine[Any, Any, None]]:
-        _SUBSCRIPTIONS.append(
-            EventSubscription(event_name=event_name, handler=fn)
-        )
+        _SUBSCRIPTIONS.append(EventSubscription(event_name=event_name, handler=fn))
         return fn
 
     return decorator

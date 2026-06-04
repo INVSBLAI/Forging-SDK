@@ -11,7 +11,6 @@ from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field
 
-
 # ---------------------------------------------------------------------------
 # Manifest models (standalone copies — no backend dependency)
 # ---------------------------------------------------------------------------
@@ -129,8 +128,6 @@ def validate_manifest(path: Path | None = None) -> list[str]:
     reserved = {"image", "video", "text", "carousel", "interaction"}
     for type_key in manifest.content_types:
         if type_key in reserved:
-            warnings.append(
-                f"Content type '{type_key}' conflicts with a built-in type"
-            )
+            warnings.append(f"Content type '{type_key}' conflicts with a built-in type")
 
     return warnings

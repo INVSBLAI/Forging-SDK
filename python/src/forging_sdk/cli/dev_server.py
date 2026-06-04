@@ -6,7 +6,6 @@ core Forging API endpoints needed for testing.
 
 from __future__ import annotations
 
-import json
 import logging
 from pathlib import Path
 
@@ -78,15 +77,17 @@ def create_dev_app() -> FastAPI:
             return []
         types = []
         for key, entry in manifest.content_types.items():
-            types.append({
-                "type_key": key,
-                "pipeline_id": entry.pipeline_id,
-                "token_cost": entry.token_cost,
-                "max_generation_time_s": entry.max_generation_time_s,
-                "artifact_kinds": entry.artifact_kinds,
-                "description": entry.description,
-                "source": "plugin",
-            })
+            types.append(
+                {
+                    "type_key": key,
+                    "pipeline_id": entry.pipeline_id,
+                    "token_cost": entry.token_cost,
+                    "max_generation_time_s": entry.max_generation_time_s,
+                    "artifact_kinds": entry.artifact_kinds,
+                    "description": entry.description,
+                    "source": "plugin",
+                }
+            )
         return types
 
     # Mock generation endpoint

@@ -70,15 +70,17 @@ def publish(
     try:
         manifest = parse_manifest(manifest_path)
         console.print(f"  [green]\u2713[/green] {manifest.name} v{manifest.version}")
-    except FileNotFoundError:
+    except FileNotFoundError as exc:
         console.print(f"  [red]\u2717[/red] forging-plugin.toml not found in {target}")
-        raise typer.Exit(1)
+        raise typer.Exit(1) from exc
     except Exception as exc:
         console.print(f"  [red]\u2717[/red] Manifest validation failed: {exc}")
-        raise typer.Exit(1)
+        raise typer.Exit(1) from exc
 
     if not manifest.description:
-        console.print("  [yellow]\u26a0[/yellow] Missing description — add one for marketplace visibility")
+        console.print(
+            "  [yellow]\u26a0[/yellow] Missing description — add one for marketplace visibility"
+        )
     if not manifest.author:
         console.print("  [yellow]\u26a0[/yellow] Missing author field")
 
@@ -121,16 +123,20 @@ def publish(
 
             if response.status_code == 200:
                 result = response.json()
-                console.print(f"  [green]\u2713[/green] Published: {result.get('name', manifest.name)}")
+                console.print(
+                    f"  [green]\u2713[/green] Published: {result.get('name', manifest.name)}"
+                )
                 plugin_url = f"{api_url}/api/plugins/{manifest.name}"
                 console.print(f"\n  Plugin URL: {plugin_url}")
             else:
-                console.print(f"  [red]\u2717[/red] Upload failed: {response.status_code} — {response.text}")
+                console.print(
+                    f"  [red]\u2717[/red] Upload failed: {response.status_code} — {response.text}"
+                )
                 raise typer.Exit(1)
 
-    except httpx.ConnectError:
+    except httpx.ConnectError as exc:
         console.print(f"  [red]\u2717[/red] Cannot connect to {api_url}")
-        raise typer.Exit(1)
+        raise typer.Exit(1) from exc
 
     console.print("\n[green]Done![/green]\n")
 
