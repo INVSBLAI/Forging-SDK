@@ -29,9 +29,26 @@ results = await registry.execute_batch(calls)   # read-concurrent / write-serial
 Code, Claude Desktop, or Cursor:
 
 ```bash
-pip install "forging-sdk[mcp]"
-forging mcp --groups-root examples/toolgroups   # bundled demo group
+pip install "forging-sdk[mcp] @ git+https://github.com/INVSBLAI/Forging-SDK#subdirectory=python"
+forging mcp --groups-root examples/toolgroups   # bundled demo groups
 ```
+
+Why serve tools this way instead of a flat MCP server?
+
+- **Pay for capabilities only when used.** A flat server sends every tool
+  schema to the model up front; here, groups sit behind one `load_tools`
+  meta-tool until the model actually needs them. The deferred surface stays
+  near-constant no matter how many groups you serve — and it's measurable,
+  not a vibe: `forging mcp --groups-root <dir> --stats` prints the eager vs
+  deferred schema payload and % reduction for *your* tools (the tiny bundled
+  demo already measures 35% smaller; real multi-group agents save far more).
+- **The model self-serves capabilities mid-session.** Loading a group fires
+  `tools/list_changed`, the client refreshes — no reconfiguration, no restart.
+- **Capability toggles per client.** `--enable`/`--disable` flags scope which
+  groups a given client can see, from the command line, without touching
+  manifests — one groups directory, different surfaces for different contexts.
+- **Write once, use twice.** The same bundles power your own agent loop via
+  the registry API and any MCP client via `forging mcp`.
 
 → [docs/mcp.md](docs/mcp.md)
 
@@ -80,9 +97,26 @@ bun install && bun run test
 
 ## Distribution
 
-- `@forging/rooms`: `bun add github:INVSBLAI/Forging-SDK#<sha>` (npm publish
-  once the API stabilizes).
-- `forging-sdk` (Python): installable from source today; PyPI publish planned.
+Not on PyPI or npm yet — install from source (pin a commit SHA for
+reproducibility). Publishes are planned once the APIs stabilize.
+
+`forging-sdk` (Python):
+
+```bash
+pip install "forging-sdk[mcp] @ git+https://github.com/INVSBLAI/Forging-SDK#subdirectory=python"
+```
+
+(or clone and `pip install -e "python[mcp]"`; drop `[mcp]` if you don't need
+the MCP server)
+
+`@forging/rooms` (TypeScript) — build a local tarball:
+
+```bash
+git clone https://github.com/INVSBLAI/Forging-SDK && cd Forging-SDK/rooms
+bun install && bun run build && npm pack        # → forging-rooms-0.1.0.tgz
+```
+
+then `bun add file:/path/to/forging-rooms-0.1.0.tgz` from your app.
 
 ## Contributing
 

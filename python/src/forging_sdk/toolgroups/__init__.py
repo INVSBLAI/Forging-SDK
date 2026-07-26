@@ -20,13 +20,15 @@ from .registry import (
     ToolResult,
 )
 from .resolver import available_group_names, resolve_group
+from .stats import SurfaceStats, surface_stats
 from .subagents import SubagentDefinition, validate_definitions
-from .wiring import make_register_fn, register_groups, resolve_entry
+from .wiring import make_register_fn, register_groups, resolve_entry, select_manifests
 
 __all__ = [
     "LOAD_TOOLS_NAME",
     "MANIFEST_FILENAME",
     "SubagentDefinition",
+    "SurfaceStats",
     "ToolCall",
     "ToolDefinition",
     "ToolGroupManifest",
@@ -39,5 +41,7 @@ __all__ = [
     "register_groups",
     "resolve_entry",
     "resolve_group",
+    "select_manifests",
+    "surface_stats",
     "validate_definitions",
 ]

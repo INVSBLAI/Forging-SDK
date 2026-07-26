@@ -49,22 +49,47 @@ def make_register_fn(
     return _register
 
 
+def select_manifests(
+    manifests: list[ToolGroupManifest],
+    include: frozenset[str] | None = None,
+    exclude: frozenset[str] = frozenset(),
+) -> list[ToolGroupManifest]:
+    """Filter manifests by group name: allowlist first, then denylist.
+
+    Raises ``ValueError`` when a named group doesn't exist, so a typo in a
+    capability flag fails loudly instead of silently serving the wrong set.
+    A group kept by the filter may still ``inherit`` an excluded parent —
+    inheritance is a registration detail, not an exposed capability.
+    """
+    known = {m.name for m in manifests}
+    unknown = (set(include or ()) | set(exclude)) - known
+    if unknown:
+        raise ValueError(f"unknown group(s) {sorted(unknown)}; available: {sorted(known)}")
+    selected = [m for m in manifests if include is None or m.name in include]
+    return [m for m in selected if m.name not in exclude]
+
+
 def register_groups(
     registry: ToolRegistry,
     groups_root: pathlib.Path,
     config: Any = None,
+    include: frozenset[str] | None = None,
+    exclude: frozenset[str] = frozenset(),
 ) -> list[ToolGroupManifest]:
     """Discover every group under ``groups_root`` and register each as a
-    deferred group on ``registry``. Returns the discovered manifests.
+    deferred group on ``registry``. Returns the registered manifests.
 
     ``config`` is passed through opaquely to each group's entry callable —
     use it for whatever application context your tools need.
+
+    ``include``/``exclude`` toggle capabilities by group name without
+    touching manifests — an allowlist (``None`` = all) and a denylist.
 
     Groups that declare a ``tools = [...]`` list in their manifest are
     auto-loaded when the model calls one of those tools directly, without
     an explicit ``load_tools`` round-trip.
     """
-    manifests = discover_tool_groups(groups_root)
+    manifests = select_manifests(discover_tool_groups(groups_root), include, exclude)
     for manifest in manifests:
         registry.register_deferred_group(
             group=manifest.name,
