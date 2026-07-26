@@ -1,48 +1,96 @@
 # Forging-SDK
 
-The capability layer for the [Forging](https://forging.dev) platform — what generated apps consume and what plugin authors extend.
+The open capability layer of the [Forging](https://forging.dev) platform —
+what generated apps consume, what plugin authors extend, and a set of
+agent-infrastructure primitives you can use in **any** LLM agent, no Forging
+account required.
 
-> 🚧 Pre-launch — private. Will be open-sourced under MIT once stable.
+MIT licensed.
 
-## Why this exists
+## Use it standalone (no Forging required)
 
-Forging is a platform where users describe what they want and an LLM (Hephaestus) generates a real, deployable app. For that to work, every generated app needs a *stable, well-typed, fail-at-compile* surface to import from. That surface is this repo.
+**`forging_sdk.toolgroups`** — declarative, lazily-loaded tool groups for LLM
+agents. A JSON-Schema tool registry where capabilities are TOML-manifest
+bundles the model loads on demand (via a synthesized `load_tools` meta-tool or
+by calling a deferred tool directly), with single-level group inheritance, a
+whitelist resolver for untrusted classifier output, and typed scoped-subagent
+definitions. Zero runtime dependencies. → [docs/toolgroups.md](docs/toolgroups.md)
 
-If you fork an app generated on Forging, this is the only dependency you need to understand to keep building on it.
+```python
+from forging_sdk.toolgroups import ToolRegistry, register_groups
 
-## What's in here
+registry = ToolRegistry()
+register_groups(registry, groups_root)          # discovers */toolgroup.toml
+schemas = registry.list_schemas()               # small surface + load_tools
+results = await registry.execute_batch(calls)   # read-concurrent / write-serial
+```
+
+**MCP server** — any tool-group directory is directly attachable to Claude
+Code, Claude Desktop, or Cursor:
+
+```bash
+pip install "forging-sdk[mcp]"
+forging mcp --groups-root examples/toolgroups   # bundled demo group
+```
+
+→ [docs/mcp.md](docs/mcp.md)
+
+## Use it with Forging
 
 | Path | What |
 |------|------|
-| `rooms/` | `@forging/rooms` — React hooks + Zod schemas + wire-format types for multiplayer rooms. Apps `import { useRoomState, useRoomPresence } from '@forging/rooms'`. |
-| `python/` | `forging-sdk` — Python SDK for plugin authors. Lets you register new content types, intent handlers, and lifecycle hooks. |
-| `templates/` | The app scaffolds Hephaestus generates from (`vite-react-shadcn`, `vite-react-ai-chat`). Each template is a working starter project that's been hardened for LLM extension. |
-| `examples/apps/` | Hand-written reference apps. `trivia/` shows what a multiplayer app generated against `@forging/rooms` should look like. |
-| `examples/plugins/` | Reference plugins. `haiku-poem/` shows how to register a new content type using the Python SDK. |
-| `docs/` | Consumer-facing docs. |
+| `rooms/` | `@forging/rooms` — React hooks + Zod schemas + wire-format types for realtime multiplayer rooms. Apps `import { useRoomState, useRoomPresence } from '@forging/rooms'`. |
+| `python/` | `forging-sdk` — Python SDK for plugin authors: register content types, intent handlers, lifecycle hooks, and builder tools. Includes `forging_sdk.toolgroups` above. |
+| `templates/` | App scaffolds Forging generates from (`vite-react-shadcn`, `vite-react-ai-chat`) — working starters hardened for LLM extension. |
+| `examples/apps/` | Reference apps. `trivia/` shows a multiplayer app built on `@forging/rooms`. |
+| `examples/plugins/` | Reference plugins. `haiku-poem/` registers a new content type via the Python SDK. |
+| `examples/toolgroups/` | Runnable demo tool group for the MCP server. |
+| `docs/` | Usage docs. |
+
+Forging is a platform where users describe what they want and an agent
+(Hephaestus) generates a real, deployable app. Every generated app needs a
+stable, well-typed surface to import from — that surface is this repo. If you
+fork an app generated on Forging, this is the only dependency you need to
+understand to keep building on it.
 
 ## What's **not** in here
 
-- Server implementations (FastAPI backend, Cloudflare Worker for rooms) — those live in [`INVSBLAI/Forging-Backend`](https://github.com/INVSBLAI/Forging-Backend) and stay private.
-- The orchestrator + builder agent — those live in [`INVSBLAI/Hephaestus-Orch`](https://github.com/INVSBLAI/hephaestus-orchestrator) and [`INVSBLAI/Forging-Builder`](https://github.com/INVSBLAI/Forging-Builder), private.
-- Production secrets, AWS account IDs, deployment scripts — never.
+- Server implementations (FastAPI backend, rooms infrastructure) — private.
+- The orchestrator + builder agent runtime — private.
+- Production secrets, account IDs, deployment scripts — never.
 
-This SDK defines *what apps can do*. The private repos define *how Forging runs that*.
+This SDK defines *what apps and agents can do*. The private repos define
+*how Forging runs that at scale*.
+
+## Development
+
+```bash
+cd python
+uv sync --all-extras
+uv run pytest        # includes toolgroups + MCP adapter tests
+uv run ruff check .
+```
+
+Rooms (TypeScript):
+
+```bash
+cd rooms
+bun install && bun run test
+```
 
 ## Distribution
 
-Pre-launch we ship `@forging/rooms` via git URL:
+- `@forging/rooms`: `bun add github:INVSBLAI/Forging-SDK#<sha>` (npm publish
+  once the API stabilizes).
+- `forging-sdk` (Python): installable from source today; PyPI publish planned.
 
-```bash
-bun add github:INVSBLAI/Forging-SDK#<sha>
-```
+## Contributing
 
-Once the API stabilizes we publish to npm.
+See `CONTRIBUTING.md`. The SDK is intentionally narrow: every export should
+be something a generated app, a plugin author, or an agent builder would
+import directly. For new capabilities, open an issue describing the use case
+first.
 
 ## License
 
 MIT (see `LICENSE`).
-
-## Contributing
-
-Once public — see `CONTRIBUTING.md`. The SDK is intentionally narrow: every export should be something a generated app or a plugin author would import directly. If you want to propose a new capability, open an issue first describing the use case.
