@@ -10,7 +10,7 @@ demand.
 Zero runtime dependencies — Python 3.11+ stdlib only.
 
 ```bash
-pip install forging-sdk
+pip install "forging-sdk @ git+https://github.com/INVSBLAI/Forging-SDK#subdirectory=python"
 ```
 
 ## Concepts
